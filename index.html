@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OMS — Order Management</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --cream: #f5f0e8;
+  --cream2: #ede8df;
+  --ink: #1a1714;
+  --ink2: #4a4540;
+  --ink3: #8a8580;
+  --rule: #d0c8bc;
+  --red: #c84b2f;
+  --green: #2a7a4b;
+  --blue: #1e4d8c;
+  --yellow: #e8b84b;
+}
+
+html { font-size: 14px; }
+
+body {
+  background: var(--cream);
+  color: var(--ink);
+  font-family: 'Instrument Sans', sans-serif;
+  min-height: 100vh;
+  padding: 0;
+}
+
+/* HEADER */
+.site-header {
+  border-bottom: 2px solid var(--ink);
+  padding: 0 40px;
+  display: flex;
+  align-items: stretch;
+  height: 56px;
+}
+
+.site-header .wordmark {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 17px;
+  letter-spacing: -0.5px;
+  display: flex;
+  align-items: center;
+  padding-right: 32px;
+  border-right: 1px solid var(--rule);
+  margin-right: 32px;
+  gap: 10px;
+}
+
+.wordmark-dot {
+  width: 8px; height: 8px;
+  background: var(--red);
+  border-radius: 50%;
+}
+
+.site-header nav {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  flex: 1;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink2);
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  font-family: 'Instrument Sans', sans-serif;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+  transition: color 0.15s, border-color 0.15s;
+  letter-spacing: 0.2px;
+}
+
+.nav-item:hover { color: var(--ink); }
+.nav-item.active { color: var(--ink); border-bottom-color: var(--red); font-weight: 600; }
+
+.header-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--ink3);
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.status-dot {
+  width: 6px; height: 6px;
+  background: var(--green);
+  border-radius: 50%;
+}
+
+/* LAYOUT */
+.layout {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  min-height: calc(100vh - 56px);
+}
+
+.sidebar {
+  border-right: 1px solid var(--rule);
+  padding: 32px 24px;
+}
+
+.sidebar-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--ink3);
+  margin-bottom: 12px;
+}
+
+.sidebar-menu {
+  list-style: none;
+  margin-bottom: 32px;
+}
+
+.sidebar-menu li button {
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  padding: 8px 12px;
+  font-family: 'Instrument Sans', sans-serif;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--ink2);
+  cursor: pointer;
+  border-radius: 4px;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sidebar-menu li button:hover { background: var(--cream2); color: var(--ink); }
+.sidebar-menu li button.active { background: var(--ink); color: var(--cream); }
+
+.sidebar-menu li button .icon {
+  width: 18px;
+  text-align: center;
+  font-style: normal;
+}
+
+.main {
+  padding: 40px 48px;
+  max-width: 860px;
+}
+
+/* PAGE TITLES */
+.page-header {
+  margin-bottom: 32px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.page-title {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 26px;
+  letter-spacing: -0.5px;
+  margin-bottom: 4px;
+}
+
+.page-sub {
+  color: var(--ink3);
+  font-size: 13px;
+}
+
+/* PANELS */
+.panel { display: none; }
+.panel.active { display: block; animation: slideIn 0.2s ease; }
+@keyframes slideIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+/* FORM ELEMENTS */
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.field-row.single { grid-template-columns: 1fr; }
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--ink2);
+}
+
+.field input, .field textarea {
+  background: white;
+  border: 1.5px solid var(--rule);
+  border-radius: 0;
+  padding: 10px 12px;
+  font-family: 'Instrument Sans', sans-serif;
+  font-size: 14px;
+  color: var(--ink);
+  transition: border-color 0.15s;
+  width: 100%;
+}
+
+.field input:focus, .field textarea:focus {
+  outline: none;
+  border-color: var(--ink);
+}
+
+.field textarea { resize: vertical; min-height: 70px; }
+
+/* BUTTONS */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 18px;
+  font-family: 'Instrument Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  border: 1.5px solid transparent;
+  cursor: pointer;
+  transition: all 0.15s;
+  letter-spacing: 0.2px;
+  border-radius: 0;
+}
+
+.btn:active { transform: translateY(1px); }
+
+.btn-ink { background: var(--ink); color: var(--cream); border-color: var(--ink); }
+.btn-ink:hover { background: var(--ink2); }
+
+.btn-outline { background: transparent; color: var(--ink); border-color: var(--ink); }
+.btn-outline:hover { background: var(--ink); color: var(--cream); }
+
+.btn-red { background: var(--red); color: white; border-color: var(--red); }
+.btn-red:hover { background: #b03d22; }
+
+.btn-green { background: transparent; color: var(--green); border-color: var(--green); }
+.btn-green:hover { background: var(--green); color: white; }
+
+.btn-sm { padding: 5px 12px; font-size: 12px; }
+
+/* SECTION BLOCKS */
+.section {
+  margin-bottom: 36px;
+}
+
+.section-title {
+  font-family: 'Syne', sans-serif;
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--ink3);
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.section-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--rule);
+}
+
+/* ORDERS TABLE */
+.orders-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1.5px solid var(--ink);
+}
+
+.orders-table th {
+  background: var(--ink);
+  color: var(--cream);
+  font-family: 'Syne', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 10px 16px;
+  text-align: left;
+}
+
+.orders-table td {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--rule);
+  font-size: 13.5px;
+  vertical-align: middle;
+}
+
+.orders-table tr:last-child td { border-bottom: none; }
+.orders-table tr:hover td { background: var(--cream2); }
+
+.order-id-cell {
+  font-family: 'Courier New', monospace;
+  font-size: 11px;
+  color: var(--ink3);
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.price-cell {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* RESPONSE */
+.response {
+  margin-top: 16px;
+  border: 1px solid var(--rule);
+  background: white;
+  padding: 14px 16px;
+  font-family: 'Courier New', monospace;
+  font-size: 12px;
+  color: var(--ink2);
+  white-space: pre-wrap;
+  word-break: break-all;
+  max-height: 180px;
+  overflow-y: auto;
+  line-height: 1.6;
+}
+
+.response.ok { border-left: 3px solid var(--green); color: var(--green); }
+.response.err { border-left: 3px solid var(--red); color: var(--red); }
+
+/* STATS */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+  border: 1.5px solid var(--ink);
+  margin-bottom: 24px;
+}
+
+.stat-box {
+  padding: 24px 20px;
+  border-right: 1px solid var(--rule);
+}
+
+.stat-box:last-child { border-right: none; }
+
+.stat-num {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 32px;
+  letter-spacing: -1px;
+  margin-bottom: 4px;
+}
+
+.stat-lbl {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--ink3);
+}
+
+.highlight-boxes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.highlight-box {
+  border: 1px solid var(--rule);
+  padding: 16px 20px;
+  background: white;
+}
+
+.highlight-tag {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--ink3);
+  margin-bottom: 8px;
+}
+
+.highlight-name {
+  font-weight: 600;
+  font-size: 15px;
+  margin-bottom: 4px;
+}
+
+.highlight-price {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--red);
+}
+
+/* TOAST */
+.toast {
+  position: fixed;
+  bottom: 28px;
+  right: 28px;
+  background: var(--ink);
+  color: var(--cream);
+  padding: 11px 20px;
+  font-size: 13px;
+  font-weight: 500;
+  z-index: 999;
+  transform: translateY(60px);
+  opacity: 0;
+  transition: all 0.25s cubic-bezier(0.34,1.56,0.64,1);
+  border-left: 3px solid var(--red);
+  max-width: 300px;
+}
+
+.toast.show { transform: translateY(0); opacity: 1; }
+.toast.ok { border-left-color: var(--green); }
+
+.empty-msg {
+  padding: 40px;
+  text-align: center;
+  color: var(--ink3);
+  font-size: 13px;
+  border: 1.5px dashed var(--rule);
+}
+
+.spinner {
+  display: inline-block;
+  width: 14px; height: 14px;
+  border: 2px solid var(--rule);
+  border-top-color: var(--ink);
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+  vertical-align: middle;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.divider { height: 1px; background: var(--rule); margin: 24px 0; }
+
+.note {
+  font-size: 12px;
+  color: var(--ink3);
+  margin-bottom: 16px;
+  padding: 10px 14px;
+  background: white;
+  border-left: 2px solid var(--yellow);
+}
+
+@media (max-width: 700px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { display: none; }
+  .main { padding: 24px 20px; }
+  .site-header { padding: 0 20px; }
+  .stats-row { grid-template-columns: 1fr; }
+  .field-row { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wordmark">
+    <span class="wordmark-dot"></span>
+    OMS
+  </div>
+  <nav>
+    <button class="nav-item active" onclick="switchNav(this,'orders')">Orders</button>
+    <button class="nav-item" onclick="switchNav(this,'create')">New Order</button>
+    <button class="nav-item" onclick="switchNav(this,'manage')">Manage</button>
+    <button class="nav-item" onclick="switchNav(this,'notify')">Notifications</button>
+    <button class="nav-item" onclick="switchNav(this,'reports')">Reports</button>
+    <button class="nav-item" onclick="switchNav(this,'stats')">Stats</button>
+  </nav>
+  <div class="header-right">
+    <span class="status-dot"></span>
+    AWS Live
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-label">Quick Access</div>
+    <ul class="sidebar-menu">
+      <li><button onclick="switchPanel('orders'); loadOrders();" class="active" id="sb-orders"><span class="icon">≡</span> All Orders</button></li>
+      <li><button onclick="switchPanel('create')" id="sb-create"><span class="icon">+</span> Create Order</button></li>
+      <li><button onclick="switchPanel('manage')" id="sb-manage"><span class="icon">✎</span> Update / Delete</button></li>
+      <li><button onclick="switchPanel('notify')" id="sb-notify"><span class="icon">@</span> Notifications</button></li>
+      <li><button onclick="switchPanel('reports')" id="sb-reports"><span class="icon">↓</span> PDF Report</button></li>
+      <li><button onclick="switchPanel('stats')" id="sb-stats"><span class="icon">~</span> Statistics</button></li>
+    </ul>
+    <div class="sidebar-label">System</div>
+    <div style="font-size:11px; color:var(--ink3); line-height:1.8; padding: 0 12px;">
+      DynamoDB<br>
+      API Gateway<br>
+      Lambda (×8)<br>
+      SQS · SNS · S3<br>
+      Amplify
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <!-- ORDERS -->
+    <div class="panel active" id="panel-orders">
+      <div class="page-header">
+        <div class="page-title">All Orders</div>
+        <div class="page-sub">Sorted by creation date — pulled live from DynamoDB</div>
+      </div>
+      <div class="btn-row" style="margin-bottom:20px;">
+        <button class="btn btn-ink" onclick="loadOrders()">Refresh</button>
+      </div>
+      <div id="orders-list">
+        <div class="empty-msg">Click Refresh to load orders</div>
+      </div>
+    </div>
+
+    <!-- CREATE -->
+    <div class="panel" id="panel-create">
+      <div class="page-header">
+        <div class="page-title">Create Order</div>
+        <div class="page-sub">Adds a new record to DynamoDB via POST /orders</div>
+      </div>
+      <div class="section">
+        <div class="field-row">
+          <div class="field">
+            <label>Price ($)</label>
+            <input type="number" id="c-price" placeholder="0.00" step="0.01" min="0">
+          </div>
+          <div class="field">
+            <label>Description</label>
+            <input type="text" id="c-desc" placeholder="What is this order for?">
+          </div>
+        </div>
+        <button class="btn btn-ink" onclick="createOrder()">Create Order</button>
+        <div class="response" id="r-create">Awaiting request...</div>
+      </div>
+    </div>
+
+    <!-- MANAGE -->
+    <div class="panel" id="panel-manage">
+      <div class="page-header">
+        <div class="page-title">Manage Orders</div>
+        <div class="page-sub">Look up, edit, or delete a specific order by ID</div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Look up order</div>
+        <div class="field-row single">
+          <div class="field">
+            <label>Order ID</label>
+            <input type="text" id="g-id" placeholder="Paste UUID here...">
+          </div>
+        </div>
+        <button class="btn btn-outline" onclick="getOrder()">Get Order</button>
+        <div class="response" id="r-get">Awaiting request...</div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="section">
+        <div class="section-title">Update order</div>
+        <div class="field-row single">
+          <div class="field">
+            <label>Order ID</label>
+            <input type="text" id="u-id" placeholder="Paste UUID here...">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>New Price ($)</label>
+            <input type="number" id="u-price" placeholder="0.00" step="0.01">
+          </div>
+          <div class="field">
+            <label>New Description</label>
+            <input type="text" id="u-desc" placeholder="Updated description...">
+          </div>
+        </div>
+        <button class="btn btn-outline" onclick="updateOrder()">Update Order</button>
+        <div class="response" id="r-update">Awaiting request...</div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="section">
+        <div class="section-title">Delete order</div>
+        <div class="note">⚡ Deletion is immediate. Email notification and S3 backup happen asynchronously via SQS — the response does not wait for them.</div>
+        <div class="field-row single">
+          <div class="field">
+            <label>Order ID</label>
+            <input type="text" id="d-id" placeholder="Paste UUID here...">
+          </div>
+        </div>
+        <button class="btn btn-red" onclick="deleteOrder()">Delete Order</button>
+        <div class="response" id="r-delete">Awaiting request...</div>
+      </div>
+    </div>
+
+    <!-- NOTIFY -->
+    <div class="panel" id="panel-notify">
+      <div class="page-header">
+        <div class="page-title">Notifications</div>
+        <div class="page-sub">Manage email alerts via AWS SNS</div>
+      </div>
+      <div class="section">
+        <div class="section-title">Subscribe</div>
+        <div class="note">After subscribing, check your inbox and confirm the AWS email — otherwise notifications won't arrive.</div>
+        <div class="field-row single">
+          <div class="field">
+            <label>Email Address</label>
+            <input type="email" id="sub-email" placeholder="you@example.com">
+          </div>
+        </div>
+        <button class="btn btn-green" onclick="subscribe()">Subscribe</button>
+        <div class="response" id="r-sub">Awaiting request...</div>
+      </div>
+      <div class="divider"></div>
+      <div class="section">
+        <div class="section-title">Unsubscribe</div>
+        <div class="field-row single">
+          <div class="field">
+            <label>Email Address</label>
+            <input type="email" id="unsub-email" placeholder="you@example.com">
+          </div>
+        </div>
+        <button class="btn btn-red" onclick="unsubscribe()">Unsubscribe</button>
+        <div class="response" id="r-unsub">Awaiting request...</div>
+      </div>
+    </div>
+
+    <!-- REPORTS -->
+    <div class="panel" id="panel-reports">
+      <div class="page-header">
+        <div class="page-title">PDF Report</div>
+        <div class="page-sub">Generates a summary of all deleted orders from S3</div>
+      </div>
+      <div class="section">
+        <div class="note">Reads all .txt backup files from S3, compiles them into a PDF, and returns a pre-signed download URL. The PDF is saved to S3.</div>
+        <button class="btn btn-ink" onclick="generatePDF()">Generate Report</button>
+        <div class="response" id="r-pdf">Awaiting request...</div>
+        <div id="pdf-link" style="display:none; margin-top:16px;">
+          <a id="pdf-href" href="#" target="_blank" class="btn btn-green">Download PDF ↓</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- STATS -->
+    <div class="panel" id="panel-stats">
+      <div class="page-header">
+        <div class="page-title">Statistics</div>
+        <div class="page-sub">Live order analytics — freestyle AWS feature</div>
+      </div>
+      <div class="section">
+        <button class="btn btn-ink" onclick="loadStats()" style="margin-bottom:24px;">Load Stats</button>
+        <div id="stats-out">
+          <div class="empty-msg">Click Load Stats to fetch analytics</div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = 'https://1ytg9nlty1.execute-api.us-east-1.amazonaws.com';
+
+function toast(msg, type='ok') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast ' + type + ' show';
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+function setRes(id, data, cls='') {
+  const el = document.getElementById(id);
+  el.textContent = JSON.stringify(data, null, 2);
+  el.className = 'response ' + cls;
+}
+
+async function call(path, method='GET', body=null) {
+  const opts = { method, headers: { 'Content-Type': 'application/json' } };
+  if (body) opts.body = JSON.stringify(body);
+  const r = await fetch(API + path, opts);
+  const data = await r.json();
+  return data;
+}
+
+function switchNav(btn, panel) {
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  switchPanel(panel);
+  if (panel === 'orders') loadOrders();
+  if (panel === 'stats') loadStats();
+}
+
+function switchPanel(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  document.querySelectorAll('.sidebar-menu button').forEach(b => b.classList.remove('active'));
+  const sb = document.getElementById('sb-' + name);
+  if (sb) sb.classList.add('active');
+}
+
+async function loadOrders() {
+  const el = document.getElementById('orders-list');
+  el.innerHTML = '<div class="empty-msg"><span class="spinner"></span> Loading...</div>';
+  try {
+    const data = await call('/orders');
+    const orders = data.orders || [];
+    if (!orders.length) {
+      el.innerHTML = '<div class="empty-msg">No orders found. Create one to get started.</div>';
+      return;
+    }
+    el.innerHTML = `<table class="orders-table">
+      <thead>
+        <tr>
+          <th>Description</th>
+          <th>Price</th>
+          <th>Order ID</th>
+          <th>Created</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        ${orders.map(o => `
+          <tr>
+            <td style="font-weight:500">${o.description || '—'}</td>
+            <td class="price-cell">$${parseFloat(o.price||0).toFixed(2)}</td>
+            <td class="order-id-cell" title="${o.orderId}">${o.orderId.split('-')[0]}...</td>
+            <td style="color:var(--ink3);font-size:12px;">${new Date(o.createdAt).toLocaleDateString()}</td>
+            <td>
+              <div class="btn-row">
+                <button class="btn btn-outline btn-sm" onclick="navigator.clipboard.writeText('${o.orderId}');toast('ID copied')">Copy ID</button>
+                <button class="btn btn-red btn-sm" onclick="quickDelete('${o.orderId}')">Delete</button>
+              </div>
+            </td>
+          </tr>`).join('')}
+      </tbody>
+    </table>`;
+  } catch(e) {
+    el.innerHTML = '<div class="empty-msg" style="color:var(--red)">Failed to load orders.</div>';
+  }
+}
+
+async function quickDelete(id) {
+  if (!confirm('Delete order ' + id.split('-')[0] + '...?')) return;
+  await call('/orders/' + id, 'DELETE');
+  toast('Order deleted. Async notification sent.', 'ok');
+  loadOrders();
+}
+
+async function createOrder() {
+  const price = document.getElementById('c-price').value;
+  const desc = document.getElementById('c-desc').value;
+  if (!price || !desc) { toast('Fill in both fields', 'err'); return; }
+  try {
+    const d = await call('/orders', 'POST', { price: parseFloat(price), description: desc });
+    setRes('r-create', d, 'ok');
+    toast('Order created');
+    document.getElementById('c-price').value = '';
+    document.getElementById('c-desc').value = '';
+  } catch(e) { setRes('r-create', { error: e.message }, 'err'); }
+}
+
+async function getOrder() {
+  const id = document.getElementById('g-id').value.trim();
+  if (!id) { toast('Enter an Order ID', 'err'); return; }
+  try {
+    const d = await call('/orders/' + id);
+    setRes('r-get', d, d.order ? 'ok' : 'err');
+  } catch(e) { setRes('r-get', { error: e.message }, 'err'); }
+}
+
+async function updateOrder() {
+  const id = document.getElementById('u-id').value.trim();
+  const price = document.getElementById('u-price').value;
+  const desc = document.getElementById('u-desc').value;
+  if (!id || !price || !desc) { toast('Fill in all fields', 'err'); return; }
+  try {
+    const d = await call('/orders/' + id, 'PUT', { price: parseFloat(price), description: desc });
+    setRes('r-update', d, 'ok');
+    toast('Order updated');
+  } catch(e) { setRes('r-update', { error: e.message }, 'err'); }
+}
+
+async function deleteOrder() {
+  const id = document.getElementById('d-id').value.trim();
+  if (!id) { toast('Enter an Order ID', 'err'); return; }
+  if (!confirm('Delete this order?')) return;
+  try {
+    const d = await call('/orders/' + id, 'DELETE');
+    setRes('r-delete', d, 'ok');
+    toast('Deleted. Async notification triggered.');
+  } catch(e) { setRes('r-delete', { error: e.message }, 'err'); }
+}
+
+async function subscribe() {
+  const email = document.getElementById('sub-email').value.trim();
+  if (!email) { toast('Enter an email', 'err'); return; }
+  try {
+    const d = await call('/subscribe', 'POST', { email });
+    setRes('r-sub', d, 'ok');
+    toast('Check inbox to confirm subscription');
+  } catch(e) { setRes('r-sub', { error: e.message }, 'err'); }
+}
+
+async function unsubscribe() {
+  const email = document.getElementById('unsub-email').value.trim();
+  if (!email) { toast('Enter an email', 'err'); return; }
+  try {
+    const d = await call('/unsubscribe', 'DELETE', { email });
+    setRes('r-unsub', d, 'ok');
+    toast('Unsubscribed');
+  } catch(e) { setRes('r-unsub', { error: e.message }, 'err'); }
+}
+
+async function generatePDF() {
+  setRes('r-pdf', 'Generating...', '');
+  document.getElementById('pdf-link').style.display = 'none';
+  try {
+    const d = await call('/orders/deleted/summary');
+    setRes('r-pdf', d, 'ok');
+    if (d.download_url) {
+      document.getElementById('pdf-href').href = d.download_url;
+      document.getElementById('pdf-link').style.display = 'block';
+      toast('PDF ready — click to download');
+    }
+  } catch(e) { setRes('r-pdf', { error: e.message }, 'err'); }
+}
+
+async function loadStats() {
+  const el = document.getElementById('stats-out');
+  el.innerHTML = '<div class="empty-msg"><span class="spinner"></span> Loading...</div>';
+  try {
+    const d = await call('/orders/stats');
+    if (!d.totalOrders && d.totalOrders !== 0) { el.innerHTML = '<div class="empty-msg">No data returned.</div>'; return; }
+    el.innerHTML = `
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="stat-num">${d.totalOrders}</div>
+          <div class="stat-lbl">Total Orders</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">$${(d.totalRevenue||0).toFixed(2)}</div>
+          <div class="stat-lbl">Total Revenue</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">$${(d.averagePrice||0).toFixed(2)}</div>
+          <div class="stat-lbl">Avg. Price</div>
+        </div>
+      </div>
+      ${d.mostExpensiveOrder ? `
+      <div class="highlight-boxes">
+        <div class="highlight-box">
+          <div class="highlight-tag">Most Expensive</div>
+          <div class="highlight-name">${d.mostExpensiveOrder.description}</div>
+          <div class="highlight-price">$${parseFloat(d.mostExpensiveOrder.price).toFixed(2)}</div>
+        </div>
+        <div class="highlight-box">
+          <div class="highlight-tag">Cheapest</div>
+          <div class="highlight-name">${d.cheapestOrder.description}</div>
+          <div class="highlight-price">$${parseFloat(d.cheapestOrder.price).toFixed(2)}</div>
+        </div>
+      </div>` : '<div class="empty-msg">Not enough data for highlights.</div>'}
+    `;
+    toast('Stats loaded');
+  } catch(e) {
+    el.innerHTML = '<div class="empty-msg" style="color:var(--red)">Failed to load stats.</div>';
+  }
+}
+
+loadOrders();
+</script>
+</body>
+</html>
