@@ -857,7 +857,7 @@ async function loadStats() {
   const el = document.getElementById('stats-out');
   el.innerHTML = '<div class="empty-msg"><span class="spinner"></span> Loading...</div>';
   try {
-    const d = await call('/orders/stats');
+    const d = await call('/stats');
     if (!d.totalOrders && d.totalOrders !== 0) { el.innerHTML = '<div class="empty-msg">No data returned.</div>'; return; }
     el.innerHTML = `
       <div class="stats-row">
